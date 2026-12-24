@@ -1,0 +1,69 @@
+# AutoFarmer Configuration
+# This file lives at:  plugins/AutoFarmer/autofarmer.yml
+# Edit it then run /autofarmer reload in-game — no restart needed.
+# Any option missing from this file uses its default.
+
+# How often each harvester scans for crops, in ticks (20 ticks = 1 second).
+# Default: 1200 ticks = 60 seconds. Minimum: 20.
+harvest-interval-ticks: 1200
+
+# How many blocks in each direction the harvester scans from its position (1 to 16).
+# Radius 4 covers a 9x9 area — exactly the range of one water block.
+# The work grows quickly: radius 16 scans about 50 times as many blocks as radius 4.
+harvest-radius: 4
+
+# How many harvesters each player may have placed at once. 0 = unlimited.
+# Harvesters placed before version 1.2.0 don't count, because their placer wasn't recorded.
+# Players with the autofarmer.limit.bypass permission (operators by default) have no limit.
+max-harvesters-per-player: 0
+
+# Gives the harvester its own texture.
+# Only turn this on if players get the AutoFarmer resource pack. Without the pack they see
+# the purple and black "missing texture" instead.
+# Harvester items made before you change this keep their old look until placed and broken again.
+custom-texture: false
+
+# Which crops are harvested.
+crops:
+  wheat: true
+  carrots: true
+  potatoes: true
+  beetroots: true
+  nether-wart: true
+  cocoa: true
+  sweet-berries: true
+  sugar-cane: true
+  bamboo: true
+  cactus: true
+  kelp: true
+  # Only pumpkins and melons still attached to a stem are harvested
+  pumpkin: true
+  melon: true
+
+# Text shown to players. Use & for colour codes. {prefix} inserts the prefix below.
+messages:
+  prefix: "&a[AutoFarmer] &f"
+  placed: "{prefix}Harvester placed! Harvests &e{radius} blocks&f every &e{interval}s&f."
+  removed: "{prefix}Harvester removed."
+  limit-reached: "&c[AutoFarmer] You can't place more than {limit} harvester(s)."
+  no-permission-place: "&c[AutoFarmer] You don't have permission to place a harvester."
+  no-permission-break: "&c[AutoFarmer] You don't have permission to break a harvester."
+  no-permission-command: "&c[AutoFarmer] You don't have permission to use this command."
+
+  status-title: "&6&lAuto Harvester"
+  status-radius: "&7Radius: &f{radius} blocks"
+  status-next: "&7Next harvest: &f{seconds}s"
+  status-output-ok: "&7Output: &f{count} container(s)"
+  status-output-full: "&7Output: &cno empty slots in {count} container(s)"
+  status-output-none: "&7Output: &enone, items drop on the ground"
+  status-input-ok: "&7Seeds: &ftaken from the container above"
+  status-input-none: "&7Seeds: &ffree replanting"
+
+  received: "{prefix}You received an &6Auto Harvester&f block!"
+  given: "{prefix}Gave Auto Harvester to &e{player}&f."
+  player-not-found: "&c[AutoFarmer] Player not found: &e{player}"
+  console-needs-player: "&c[AutoFarmer] Console must specify a player: /autofarmer give <player>"
+  reloaded: "{prefix}Configuration reloaded and harvest task restarted."
+  help-title: "&6&lAutoFarmer Commands"
+  help-give: "&e/autofarmer give [player] &7— give a harvester block"
+  help-reload: "&e/autofarmer reload &7— reload config"

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "autofarmer:block/auto_harvester_top",
+    "side": "autofarmer:block/auto_harvester_side"
+  }
+}

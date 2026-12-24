@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "autofarmer:block/auto_harvester"
+  }
+}

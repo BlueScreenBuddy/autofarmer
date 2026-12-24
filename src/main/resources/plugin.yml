@@ -1,0 +1,23 @@
+name: AutoFarmer
+version: 1.2.0
+main: com.example.autofarmer.AutoFarmer
+api-version: '26.4.1'
+description: Auto-harvest crops using a special Lodestone harvester block.
+authors: [ YourName ]
+
+commands:
+  autofarmer:
+    description: AutoFarmer plugin commands
+    usage: /autofarmer give [player]
+    permission: autofarmer.admin
+
+permissions:
+  autofarmer.admin:
+    description: Access to all AutoFarmer admin commands (give, reload)
+    default: op
+  autofarmer.use:
+    description: Allow placing and breaking harvester blocks
+    default: true
+  autofarmer.limit.bypass:
+    description: Place harvesters beyond max-harvesters-per-player
+    default: op
