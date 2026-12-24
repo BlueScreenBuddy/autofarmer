@@ -22,7 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Uses one fixed drop per block and no effects, because the simulated server has neither loot tables nor sounds. */
+/** Uses fixed drops (two items per block unless a test sets its own) and no effects, because the simulated server has neither loot tables nor sounds. */
 class CropHarvesterTest {
 
     private ServerMock server;
@@ -30,6 +30,7 @@ class CropHarvesterTest {
     private Block harvester;
     private Inventory output;
     private Inventory input;
+    private List<ItemStack> drops;
 
     @BeforeEach
     void setUp() {
@@ -55,9 +56,13 @@ class CropHarvesterTest {
             throw new AssertionError(e);
         }
         Settings settings = Settings.from(config, w -> fail(w));
-        new CropHarvester(settings, in, out, b -> List.of(new ItemStack(dropOf(b.getType()))),
+        new CropHarvester(settings, in, out, b -> drops != null ? drops : List.of(new ItemStack(dropOf(b.getType()), 2)),
                 (block, old) -> {})
                 .harvestArea(harvester);
+    }
+
+    private static int count(Inventory inventory, Material type) {
+        return inventory.all(type).values().stream().mapToInt(ItemStack::getAmount).sum();
     }
 
     private static Material dropOf(Material block) {
@@ -99,19 +104,41 @@ class CropHarvesterTest {
         run(null, List.of(output), "");
         assertEquals(0, age(ripe));
         assertEquals(6, age(young));
-        assertTrue(output.contains(Material.CARROT, 1));
-        assertFalse(output.contains(Material.CARROT, 2));
+        assertEquals(1, count(output, Material.CARROT));
         assertTrue(itemsOnGround().isEmpty());
     }
 
     @Test
-    void replantingUsesOneSeedAndSkipsCropsWithout() {
-        Block a = crop(1, Material.CARROTS, 7);
-        Block b = crop(2, Material.CARROTS, 7);
-        input.addItem(new ItemStack(Material.CARROT, 1));
+    void replantingTakesOneSeedFromTheHarvest() {
+        Block wheat = crop(1, Material.WHEAT, 7);
+        drops = List.of(new ItemStack(Material.WHEAT), new ItemStack(Material.WHEAT_SEEDS, 3));
+        input.addItem(new ItemStack(Material.WHEAT_SEEDS, 5));
         run(input, List.of(output), "");
-        assertEquals(7, age(a) + age(b), "exactly one of the two should be harvested");
+        assertEquals(0, age(wheat));
+        assertEquals(1, count(output, Material.WHEAT));
+        assertEquals(2, count(output, Material.WHEAT_SEEDS));
+        assertEquals(5, count(input, Material.WHEAT_SEEDS), "the container above should be untouched");
+    }
+
+    @Test
+    void withoutADroppedSeedItComesFromTheContainerAbove() {
+        Block a = crop(1, Material.WHEAT, 7);
+        Block b = crop(2, Material.WHEAT, 7);
+        drops = List.of(new ItemStack(Material.WHEAT));
+        input.addItem(new ItemStack(Material.WHEAT_SEEDS, 1));
+        run(input, List.of(output), "");
+        assertEquals(7, age(a) + age(b), "one is harvested, the other left standing");
+        assertEquals(1, count(output, Material.WHEAT));
         assertTrue(input.isEmpty());
+    }
+
+    @Test
+    void withoutADroppedSeedOrContainerReplantingIsFree() {
+        Block wheat = crop(1, Material.WHEAT, 7);
+        drops = List.of(new ItemStack(Material.WHEAT));
+        run(null, List.of(output), "");
+        assertEquals(0, age(wheat));
+        assertEquals(1, count(output, Material.WHEAT));
     }
 
     @Test
@@ -141,8 +168,7 @@ class CropHarvesterTest {
         assertEquals(Material.SUGAR_CANE, world.getBlockAt(9, 70, 8).getType());
         assertEquals(Material.AIR, world.getBlockAt(9, 71, 8).getType());
         assertEquals(Material.AIR, world.getBlockAt(9, 72, 8).getType());
-        assertTrue(output.contains(Material.SUGAR_CANE, 2));
-        assertFalse(output.contains(Material.SUGAR_CANE, 3));
+        assertEquals(4, count(output, Material.SUGAR_CANE));
     }
 
     @Test
@@ -154,7 +180,7 @@ class CropHarvesterTest {
         assertEquals(Material.KELP_PLANT, world.getBlockAt(9, 70, 8).getType());
         assertEquals(Material.WATER, world.getBlockAt(9, 71, 8).getType());
         assertEquals(Material.WATER, world.getBlockAt(9, 72, 8).getType());
-        assertTrue(output.contains(Material.KELP, 2));
+        assertEquals(4, count(output, Material.KELP));
     }
 
     @Test

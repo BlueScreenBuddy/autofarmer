@@ -56,8 +56,8 @@ messages:
   status-output-ok: "&7Output: &f{count} container(s)"
   status-output-full: "&7Output: &cno empty slots in {count} container(s)"
   status-output-none: "&7Output: &enone, items drop on the ground"
-  status-input-ok: "&7Seeds: &ftaken from the container above"
-  status-input-none: "&7Seeds: &ffree replanting"
+  status-input-ok: "&7Seeds: &ffrom the harvest, then the container above"
+  status-input-none: "&7Seeds: &ffrom the harvest"
 
   received: "{prefix}You received an &6Auto Harvester&f block!"
   given: "{prefix}Gave Auto Harvester to &e{player}&f."

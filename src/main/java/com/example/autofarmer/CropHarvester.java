@@ -27,9 +27,11 @@ import java.util.function.Function;
  * never touched. Whatever doesn't fit is dropped where the crop was.
  *
  * Container layout (chests, trapped chests and barrels):
- *   - ABOVE        → INPUT:  seeds are taken from here to replant. If the container has no matching
- *                            seed, that crop is skipped. With no container, replanting is free.
+ *   - ABOVE        → INPUT:  spare seeds, see below.
  *   - Any SIDE     → OUTPUT: filled in the order north, south, east, west.
+ *
+ * Replanting uses a seed from the crop's own drops. If it dropped none, the seed comes from the input
+ * container, and the crop is skipped if that has none either. With no input container it is free.
  */
 public class CropHarvester {
 
@@ -91,11 +93,14 @@ public class CropHarvester {
     private void harvestAgeable(Block block, Crop crop) {
         if (!(block.getBlockData() instanceof Ageable ageable)) return;
         if (ageable.getAge() < ageable.getMaximumAge()) return;
-        if (input != null && crop.seed() != null && !consumeSeed(input, crop.seed())) return;
+
+        List<ItemStack> drops = new ArrayList<>(dropsOf.apply(block));
+        if (crop.seed() != null && !takeSeed(drops, crop.seed())
+                && input != null && !consumeSeed(input, crop.seed())) return;
 
         // Keeps the rest of the block data, such as which way a cocoa pod faces
         ageable.setAge(crop.replantAge());
-        harvest(block, ageable);
+        harvest(block, ageable, drops);
     }
 
     /** Harvests everything above the bottom block, which stays and regrows. */
@@ -113,12 +118,12 @@ public class CropHarvester {
 
         BlockData empty = (crop == Crop.KELP ? Material.WATER : Material.AIR).createBlockData();
         // From the top down, or the upper blocks would lose their support and pop off by themselves
-        for (Block block : column.reversed()) harvest(block, empty);
+        for (Block block : column.reversed()) harvest(block, empty, dropsOf.apply(block));
     }
 
     /** Harvests a pumpkin or melon only if it grew from a stem, so decorative ones are left alone. */
     private void harvestFruit(Block fruit) {
-        if (hasAttachedStem(fruit)) harvest(fruit, Material.AIR.createBlockData());
+        if (hasAttachedStem(fruit)) harvest(fruit, Material.AIR.createBlockData(), dropsOf.apply(fruit));
     }
 
     private static boolean hasAttachedStem(Block fruit) {
@@ -137,8 +142,7 @@ public class CropHarvester {
     // Breaking and storing
     // -------------------------------------------------------------------------
 
-    private void harvest(Block block, BlockData replacement) {
-        Collection<ItemStack> drops = dropsOf.apply(block);
+    private void harvest(Block block, BlockData replacement, Collection<ItemStack> drops) {
         BlockData old = block.getBlockData();
         block.setBlockData(replacement);
         effect.accept(block, old);
@@ -163,6 +167,23 @@ public class CropHarvester {
             if (remaining.isEmpty()) break;
         }
         return remaining;
+    }
+
+    /** Removes one seed from the drops. Returns false if there is none. */
+    private static boolean takeSeed(List<ItemStack> drops, Material seed) {
+        for (int i = 0; i < drops.size(); i++) {
+            ItemStack drop = drops.get(i);
+            if (drop.getType() != seed) continue;
+            if (drop.getAmount() > 1) {
+                ItemStack rest = drop.clone();
+                rest.setAmount(drop.getAmount() - 1);
+                drops.set(i, rest);
+            } else {
+                drops.remove(i);
+            }
+            return true;
+        }
+        return false;
     }
 
     private static boolean consumeSeed(Inventory inventory, Material seed) {

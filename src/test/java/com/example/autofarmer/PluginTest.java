@@ -182,7 +182,7 @@ class PluginTest {
         assertEquals("§7Radius: §f4 blocks", player.nextMessage());
         assertTrue(player.nextMessage().startsWith("§7Next harvest: §f"));
         assertEquals("§7Output: §f2 container(s)", player.nextMessage());
-        assertEquals("§7Seeds: §ffree replanting", player.nextMessage());
+        assertEquals("§7Seeds: §ffrom the harvest", player.nextMessage());
     }
 
     @Test

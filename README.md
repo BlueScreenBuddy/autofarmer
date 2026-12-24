@@ -22,7 +22,7 @@ Craft the harvester, or run `/autofarmer give [player]`:
 Place it among your crops. By default it harvests everything within 4 blocks once a minute.
 
 - **Output:** put chests or barrels against its sides. Without one, items drop on the ground.
-- **Seeds:** put a chest or barrel on top to replant from it. Without one, replanting is free.
+- **Seeds:** each crop is replanted with a seed from its own harvest. If it dropped none, the seed comes from a chest or barrel on top of the harvester, and the crop is left standing if that has none. With nothing on top, that replant is free.
 - **Status:** right-click it without holding a block.
 
 Supported crops: wheat, carrots, potatoes, beetroots, nether wart, cocoa, sweet berries, sugar cane, bamboo, cactus, kelp, pumpkins and melons.
